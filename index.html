@@ -52,6 +52,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="acts">
     <input id="q" type="search" placeholder="Cari judul atau penulis" aria-label="Cari buku" autocomplete="off">
     <button class="btn pri" id="addbtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah buku</button>
+    <button class="btn" id="qbtn" type="button"><svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a3.5 3.5 0 0 1 3.5-3.5V10A1.5 1.5 0 0 0 7 11.5V13h2.5v4H5zM13 11a3.5 3.5 0 0 1 3.5-3.5V10A1.5 1.5 0 0 0 15 11.5V13h2.5v4H13z"/></svg>Kutipanku</button>
     <input id="pick" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf" multiple hidden>
   </div>
 </header>
@@ -376,6 +377,39 @@ button{font:inherit;color:inherit;cursor:pointer}
   </form>
 </div>
 
+<div id="qlib" class="ovl" hidden role="dialog" aria-modal="true" aria-labelledby="qt">
+  <div id="qbox">
+    <div class="qh"><h3 id="qt">Kutipanku</h3><button type="button" class="btn" id="qclose">Tutup</button></div>
+    <p class="muted" id="qinfo"></p>
+    <div class="qf"><input id="qsearch" type="search" placeholder="Cari kutipan, catatan, atau judul" autocomplete="off" aria-label="Cari kutipan"><select id="qbook" aria-label="Pilih buku"></select></div>
+    <div class="sg"><button type="button" class="pill" id="qstar" aria-pressed="false">★ Yang kuingat</button><button type="button" class="pill" id="qadd">+ Kutipan sendiri</button><button type="button" class="pill" id="qcopyall">Salin yang tampil + pustaka</button></div>
+    <form id="qform" hidden>
+      <label>Kutipan atau kata yang mengena<textarea id="qf_text" rows="3" placeholder="Tulis atau tempel kutipannya"></textarea></label>
+      <label>Dari buku atau jurnal<select id="qf_book"></select></label>
+      <label>Halaman (opsional)<input id="qf_pg" type="text" autocomplete="off" placeholder="mis. 45"></label>
+      <label>Catatanku (opsional)<textarea id="qf_note" rows="2" placeholder="Mengapa ini penting buatku?"></textarea></label>
+      <div class="acts"><button type="button" class="btn" id="qf_cancel">Batal</button><button type="submit" class="btn pri">Simpan kutipan</button></div>
+    </form>
+    <div id="qlist"></div>
+  </div>
+</div>
+<style id="qcss">
+#qbox{width:min(640px,100%);max-height:calc(100dvh - 28px);overflow:auto;display:grid;gap:12px;align-content:start;padding:20px;border-radius:28px;color:var(--ink);background:light-dark(linear-gradient(145deg,rgba(255,250,244,.96),rgba(255,240,240,.92)),linear-gradient(145deg,rgba(60,42,50,.96),rgba(40,28,34,.94)));border:1px solid var(--gbd);box-shadow:inset 0 1.5px 0 var(--gin),0 30px 60px -24px rgba(110,40,65,.7)}
+#qbox .qh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#qbox .qf{display:grid;grid-template-columns:1fr;gap:8px}
+#qbox input,#qbox select,#qbox textarea{min-height:46px;font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08));color:var(--ink);width:100%}
+#qbox textarea{resize:vertical}
+#qform{display:grid;gap:10px}#qform label{display:grid;gap:6px;font-weight:700;font-size:14px}
+#qlist{display:grid;gap:12px}
+.qc{border-radius:20px;padding:14px;display:grid;gap:8px;border:1px solid var(--gbd);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06))}
+.qc q{display:block;quotes:none;font-family:Literata,Georgia,serif;font-size:17px;line-height:1.5;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--hc,#f7d046) 34%,transparent)}
+.qc .qn{font-size:15px;white-space:pre-wrap}
+.qc .qs{font-size:13px;color:var(--mute)}
+.qc .qa{display:flex;gap:6px;flex-wrap:wrap}
+.qc .qa button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--gbd);background:transparent;font-weight:700;font-size:14px;color:var(--ink)}
+.qc .qa button.on{background:linear-gradient(165deg,#dd7f95,#b4506a);color:#fff}
+.qc textarea{min-height:60px}
+</style>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/epub.min.js"></script>
 <script src="vendor/pdf.min.js"></script>
@@ -1449,7 +1483,7 @@ async function setTab(t) {
     L.innerHTML = ms.length ? ms.map(m => `<div class="it"><button class="go" ${cur.type === 'pdf' ? `data-page="${esc(m.pos)}"` : `data-cfi="${esc(m.pos)}"`}>${esc(m.label)}<small>${Math.round((m.pct || 0) * 100)}% · ${esc(ago(m.at))}</small></button><button class="ico" data-rmk="${esc(String(m.pos))}" aria-label="Hapus penanda"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('') : '<p class="pe">Belum ada penanda. Ketuk ikon pita di bilah atas untuk menandai halaman.</p>';
   } else {
     const ns = cur.notes || [];
-    L.innerHTML = ns.length ? ns.map((n, i) => `<div class="it"><button class="go" ${n.page ? `data-page="${esc(n.page)}"` : `data-cfi="${esc(n.cfi)}"`}><q style="--hc:${esc(n.color)}">${esc(n.text || '(tanpa teks)')}</q>${n.note ? `<small>${esc(n.note.replace(/[#*]/g, '').replace(/\s+/g, ' ').slice(0, 260))}</small>` : ''}<small>${esc(n.ch || '')}${n.ch ? ' · ' : ''}${esc(ago(n.at))}</small></button><button class="ico" data-rhl="${i}" aria-label="Hapus sorotan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('') : '<p class="pe">Belum ada sorotan. Tekan lama pada teks, lalu pilih warna, Terjemahkan atau Jelaskan.</p>';
+    L.innerHTML = ns.length ? ns.map((n, i) => `<div class="it"><button class="go" ${n.page ? `data-page="${esc(n.page)}"` : n.cfi ? `data-cfi="${esc(n.cfi)}"` : 'disabled'}><q style="--hc:${esc(n.color)}">${esc(n.text || '(tanpa teks)')}</q>${n.note ? `<small>${esc(n.note.replace(/[#*]/g, '').replace(/\s+/g, ' ').slice(0, 260))}</small>` : ''}<small>${esc(n.ch || '')}${n.ch ? ' · ' : ''}${esc(ago(n.at))}</small></button><button class="ico" data-rhl="${i}" aria-label="Hapus sorotan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('') : '<p class="pe">Belum ada sorotan. Tekan lama pada teks, lalu pilih warna, Terjemahkan atau Jelaskan.</p>';
   }
 }
 function go(el) {
@@ -1923,6 +1957,89 @@ async function crossrefFill() {
   } catch (e) { nbMsg.ct = e && e.code === 'cancelled' ? 'Dihentikan.' : aiErr(e); }
   finally { endNb(ctl); }
 }
+
+/* ---------- Kutipanku: semua kutipan dari semua buku ---------- */
+let qStar = false, qEdit = null;
+const citeFor = b => Object.assign({auth: b.author || '', year: b.year || '', title: b.title || '', ed: '', pub: b.publisher || '', doi: '', jr: '', vol: '', iss: '', pg: ''}, b.cite || {});
+function allQuotes() {
+  const out = [];
+  for (const b of live()) (b.notes || []).forEach((n, i) => { if (n && (n.text || n.note)) out.push({b, n, i}); });
+  return out.sort((x, y) => (y.n.at || 0) - (x.n.at || 0));
+}
+function qFiltered() {
+  const q = ($('#qsearch').value || '').trim().toLowerCase(), bid = $('#qbook').value;
+  return allQuotes().filter(x => (!qStar || x.n.star) && (!bid || x.b.id === bid) && (!q || ((x.n.text || '') + ' ' + (x.n.note || '') + ' ' + (x.b.title || '') + ' ' + (x.b.author || '')).toLowerCase().includes(q)));
+}
+function drawQuotes() {
+  const all = allQuotes(), L = qFiltered(), box = $('#qlist');
+  $('#qinfo').textContent = all.length ? `${all.length} kutipan dari ${new Set(all.map(x => x.b.id)).size} bacaan. Ketuk ★ untuk menandai yang ingin kamu ingat.` : 'Belum ada kutipan. Sorot kalimat saat membaca, atau ketuk "Kutipan sendiri" untuk menulisnya langsung.';
+  box.textContent = '';
+  if (!L.length && all.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Tidak ada yang cocok dengan pencarian atau penyaring ini.'; box.appendChild(p); return; }
+  for (const x of L) {
+    const key = x.b.id + '|' + x.n.at + '|' + x.i, c = document.createElement('div'); c.className = 'qc'; c.dataset.k = key;
+    const where = x.n.ch || (x.n.page ? 'Halaman ' + x.n.page : '');
+    c.innerHTML = `${x.n.text ? `<q style="--hc:${esc(x.n.color || '#f7d046')}">${esc(x.n.text)}</q>` : ''}${qEdit === key ? `<textarea data-qnote rows="3" placeholder="Catatanku"></textarea><div class="qa"><button type="button" data-qsave>Simpan catatan</button><button type="button" data-qcancel>Batal</button></div>` : (x.n.note ? `<div class="qn">${esc(x.n.note)}</div>` : '')}<div class="qs">${esc(x.b.title || '')}${x.b.author ? ' · ' + esc(x.b.author) : ''}${where ? ' · ' + esc(where) : ''} · ${esc(ago(x.n.at))}</div><div class="qa"><button type="button" data-qstar class="${x.n.star ? 'on' : ''}" aria-pressed="${!!x.n.star}">${x.n.star ? '★ Kuingat' : '☆ Ingat'}</button><button type="button" data-qcopy>Salin + sitasi</button><button type="button" data-qref>Salin pustaka</button><button type="button" data-qedit>Catatan</button><button type="button" data-qgo>Buka di buku</button><button type="button" data-qdel>Hapus</button></div>`;
+    box.appendChild(c);
+    if (qEdit === key) { const ta = c.querySelector('[data-qnote]'); ta.value = x.n.note || ''; }
+  }
+}
+function qFind(el) {
+  const c = el.closest('.qc'); if (!c) return null;
+  const [id, at, i] = c.dataset.k.split('|'), b = books.get(id); if (!b) return null;
+  const n = (b.notes || [])[+i]; if (!n || String(n.at) !== at) return null;
+  return {b, n, i: +i, key: c.dataset.k, c};
+}
+function qBooks() {
+  const opts = live().sort((a, b) => (a.title || '').localeCompare(b.title || '')).map(b => `<option value="${esc(b.id)}">${esc(b.title || 'Tanpa judul')}</option>`).join('');
+  $('#qbook').innerHTML = '<option value="">Semua buku dan jurnal</option>' + opts;
+  $('#qf_book').innerHTML = opts;
+}
+function openQuotes() { qBooks(); qStar = false; qEdit = null; $('#qstar').setAttribute('aria-pressed', 'false'); $('#qform').hidden = true; $('#qsearch').value = ''; drawQuotes(); $('#qlib').hidden = false; }
+$('#qbtn').addEventListener('click', openQuotes);
+$('#qclose').addEventListener('click', () => { $('#qlib').hidden = true; });
+$('#qlib').addEventListener('click', e => { if (e.target.id === 'qlib') $('#qlib').hidden = true; });
+$('#qsearch').addEventListener('input', drawQuotes);
+$('#qbook').addEventListener('change', drawQuotes);
+$('#qstar').addEventListener('click', () => { qStar = !qStar; $('#qstar').setAttribute('aria-pressed', String(qStar)); drawQuotes(); });
+$('#qadd').addEventListener('click', () => { if (!live().length) { toast('Tambahkan buku dulu supaya kutipan punya sumber.'); return; } $('#qform').hidden = !$('#qform').hidden; if (!$('#qform').hidden) { if (cur && $('#qf_book').querySelector(`[value="${cur.id}"]`)) $('#qf_book').value = cur.id; $('#qf_text').focus(); } });
+$('#qf_cancel').addEventListener('click', () => { $('#qform').hidden = true; });
+$('#qform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = $('#qf_text').value.trim(), b = books.get($('#qf_book').value); if (!text || !b) { toast('Tulis kutipannya dan pilih sumbernya.'); return; }
+  const pg = $('#qf_pg').value.trim(), note = $('#qf_note').value.trim();
+  const n = {text: text.slice(0, 1200), color: '#f7d046', at: Date.now(), ch: pg ? 'p. ' + pg.replace(/^(hlm\.?|halaman|p\.?|pp\.?)\s*/i, '') : '', man: true, star: true};
+  if (note) n.note = note.slice(0, 4000);
+  b.notes = [...(b.notes || []), n]; await saveMeta(b);
+  $('#qf_text').value = ''; $('#qf_pg').value = ''; $('#qf_note').value = ''; $('#qform').hidden = true; drawQuotes(); toast('Kutipan tersimpan.');
+});
+async function qCopyText(b, n) { const c = citeFor(b); return `"${n.text}" ${inText(c, n)}`; }
+$('#qlist').addEventListener('click', async e => {
+  const bt = e.target.closest('button'); if (!bt) return;
+  const x = qFind(bt); if (!x) return;
+  const {b, n} = x;
+  if (bt.hasAttribute('data-qstar')) { n.star = !n.star; await saveMeta(b); drawQuotes(); }
+  else if (bt.hasAttribute('data-qcopy')) { copyRich(await qCopyText(b, n)); }
+  else if (bt.hasAttribute('data-qref')) { const R = apaRef(citeFor(b), b.kind); copyRich(R.plain, R.html); }
+  else if (bt.hasAttribute('data-qedit')) { qEdit = x.key; drawQuotes(); }
+  else if (bt.hasAttribute('data-qcancel')) { qEdit = null; drawQuotes(); }
+  else if (bt.hasAttribute('data-qsave')) { const v = x.c.querySelector('[data-qnote]').value.trim(); if (v) n.note = v.slice(0, 4000); else delete n.note; qEdit = null; await saveMeta(b); drawQuotes(); }
+  else if (bt.hasAttribute('data-qdel')) {
+    if (!confirm('Hapus kutipan ini dari bukunya? Tindakan ini tidak bisa dibatalkan.')) return;
+    if (cur && cur.id === b.id && n.cfi) { try { rend.annotations.remove(n.cfi, 'highlight'); } catch (err) {} }
+    b.notes = (b.notes || []).filter(m => m !== n); await saveMeta(b); drawQuotes();
+  }
+  else if (bt.hasAttribute('data-qgo')) {
+    $('#qlib').hidden = true;
+    try { await openBook(b.id); } catch (err) { return; }
+    setTimeout(() => { try { if (n.page && pdf) { pdfPage = Math.min(Math.max(1, parseInt(n.page, 10) || 1), pdf.numPages); renderPdf(); } else if (n.cfi && rend) rend.display(n.cfi); } catch (err) {} }, 900);
+  }
+});
+$('#qcopyall').addEventListener('click', async () => {
+  const L = qFiltered(); if (!L.length) { toast('Belum ada kutipan yang tampil.'); return; }
+  const refs = new Map(), lines = [];
+  for (const x of L) { lines.push(await qCopyText(x.b, x.n) + (x.n.note ? `\n   Catatanku: ${x.n.note.replace(/\n+/g, ' ')}` : '')); if (!refs.has(x.b.id)) refs.set(x.b.id, apaRef(citeFor(x.b), x.b.kind).plain); }
+  copyRich(lines.join('\n\n') + '\n\nDaftar Pustaka\n' + [...refs.values()].sort((a, b) => a.localeCompare(b)).join('\n'));
+});
 
 /* ---------- koleksi: dialog dan aksi ---------- */
 function drawEdCols() {
