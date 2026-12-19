@@ -27,3 +27,6 @@ RAK BUKUKU - VERSI MANDIRI
 6. Penyimpanan
    - Buku tersimpan di perangkat dan browser tempat ditambahkan. Tidak sinkron antarperangkat.
    - Jangan hapus data situs di Safari kalau sudah ada buku. Simpan file asli di tempat lain.
+
+HALAMAN PINDAI (PDF GAMBAR)
+Jika teks sebuah PDF tidak bisa disorot karena halamannya gambar, muncul tombol "Baca teks (OCR)". Pilih bahasa halaman, lalu tekan tombolnya. Pembaca teks berjalan di perangkat dan tidak butuh internet. Hasilnya tersimpan, dan halaman berikutnya terbaca otomatis. Hasil bisa meleset pada huruf yang buram atau miring.

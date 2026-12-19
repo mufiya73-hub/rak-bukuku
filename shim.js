@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   if (window.claude && window.claude.use) return; // di dalam claude.ai Claude dipakai langsung
+  window.RB_OCR_BASE = new URL('ocr/', document.baseURI).href;
   var shown = 0;
   function note(msg) {
     if (/ResizeObserver|^Script error|cancelled|AbortError/i.test(msg)) return;
