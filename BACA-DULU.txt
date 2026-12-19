@@ -1,0 +1,29 @@
+RAK BUKUKU - VERSI MANDIRI
+
+1. Taruh di internet (gratis)
+   - Buka app.netlify.com/drop, lalu seret FOLDER ini (yang berisi index.html). Bukan file zip.
+   - Netlify memberi alamat seperti nama-acak.netlify.app.
+
+2. Pasang di iPhone
+   - Buka alamat itu di Safari (bukan mode privat). Tunggu termuat penuh.
+   - Bagikan > Tambah ke Layar Utama > Tambah.
+   - Setelah dibuka online sekali, aplikasi jalan tanpa internet (membaca, sorotan, koleksi).
+
+3. Terjemahan
+   - Sorot teks bahasa Inggris, ketuk Terjemahkan. Gratis tanpa kunci (layanan MyMemory), butuh internet.
+   - Ada batas harian pada layanan gratis, dan mutunya di bawah AI. Periksa lagi istilah penting.
+   - Terjemahan bawaan iPhone juga bisa dipakai lewat menu sorotan iOS.
+
+4. Fitur gratis tanpa AI (jalan tanpa kunci)
+   - Sitasi: tombol "Lengkapi dari Crossref" mengisi data jurnal dan buku dari DOI atau judul (butuh internet).
+   - Ringkasan otomatis: kalimat kunci per bagian; untuk jurnal juga abstrak dan kesimpulan penulis (tanpa internet).
+   - Tanya buku: menemukan bagian buku yang memuat kata kuncimu.
+   - Pemahamanku: menemukan bagian buku yang berkaitan dengan tulisanmu. Tidak menilai benar atau salah.
+
+5. AI (opsional, berbayar per pemakaian di luar langganan Claude)
+   - Tombol Aktifkan AI menerima kunci API Anthropic milik Anda sendiri. Tempel sendiri di dalam aplikasi.
+   - Untuk ringkasan buku, Tanya buku, dan sitasi otomatis. Tanpa kunci, fitur lain tetap jalan.
+
+6. Penyimpanan
+   - Buku tersimpan di perangkat dan browser tempat ditambahkan. Tidak sinkron antarperangkat.
+   - Jangan hapus data situs di Safari kalau sudah ada buku. Simpan file asli di tempat lain.

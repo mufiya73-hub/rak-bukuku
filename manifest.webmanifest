@@ -1,0 +1,18 @@
+{
+  "name": "Rak bukuku",
+  "short_name": "Rak bukuku",
+  "description": "Pembaca e-book dan jurnal pribadi (EPUB dan PDF) dengan sorotan, koleksi, dan pendamping baca AI.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff4ea",
+  "theme_color": "#f1a4b3",
+  "categories": ["books", "education", "productivity"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
