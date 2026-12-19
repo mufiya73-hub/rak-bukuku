@@ -203,7 +203,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pcv{display:block;background:#fff;box-shadow:0 2px 16px rgb(0 0 0/.2)}
 .textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-size-adjust:none;-webkit-text-size-adjust:none;forced-color-adjust:none;z-index:2}
 .textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
-.textLayer ::selection{background:rgb(35 70 216/.3)}
+.textLayer ::selection{background:rgb(35 70 216/.3)}.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;-webkit-user-select:none;user-select:none}.textLayer.selecting .endOfContent{top:0}.textLayer span{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .md h4{font:700 18px/1.25 Literata,Georgia,serif;margin:18px 0 8px}
 .md p{margin:0 0 10px}
 .md ul{margin:0 0 10px;padding-left:20px}
@@ -1003,7 +1003,11 @@ async function renderPdf() {
   tl.style.setProperty('--scale-factor', String(fit * P.zoom));
   try {
     const tc = await pg.getTextContent();
-    if (n === pdfPage && doc === pdf) pdfjsLib.renderTextLayer({textContentSource: tc, container: tl, viewport: pg.getViewport({scale: fit * P.zoom})});
+    if (n === pdfPage && doc === pdf) {
+      const tt = pdfjsLib.renderTextLayer({textContentSource: tc, container: tl, viewport: pg.getViewport({scale: fit * P.zoom})});
+      try { await tt.promise; } catch (e) {}
+      if (n === pdfPage && doc === pdf && !tl.querySelector('.endOfContent')) { const eo = document.createElement('div'); eo.className = 'endOfContent'; tl.appendChild(eo); }
+    }
   } catch (e) {}
   cur.pos = n; cur.pct = doc.numPages > 1 ? (n - 1) / (doc.numPages - 1) : 1; cur.last = Date.now();
   const l = `Halaman ${n} dari ${doc.numPages}`, p = Math.round(cur.pct * 100);
@@ -2201,6 +2205,15 @@ document.addEventListener('input', e => {
     reflT = setTimeout(async () => { await saveMeta(b); const s2 = document.getElementById('reflst'); if (s2) s2.textContent = 'Tersimpan otomatis.'; }, 1200);
   }
 });
+
+{
+  const tl = document.getElementById('ptl');
+  let selT = null;
+  const on = () => { clearTimeout(selT); tl.classList.add('selecting'); };
+  const off = () => { clearTimeout(selT); selT = setTimeout(() => tl.classList.remove('selecting'), 400); };
+  tl.addEventListener('mousedown', on); tl.addEventListener('touchstart', on, {passive: true});
+  document.addEventListener('mouseup', off); document.addEventListener('touchend', off, {passive: true}); document.addEventListener('touchcancel', off, {passive: true});
+}
 {
   let psT = null;
   document.addEventListener('selectionchange', () => {
