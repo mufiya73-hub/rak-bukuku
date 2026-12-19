@@ -2,6 +2,17 @@
 (function () {
   'use strict';
   if (window.claude && window.claude.use) return; // di dalam claude.ai Claude dipakai langsung
+  var shown = 0;
+  function note(msg) {
+    if (/ResizeObserver|^Script error|cancelled|AbortError/i.test(msg)) return;
+    try { var a = JSON.parse(localStorage.getItem('rakbuku:errs') || '[]'); a.push({t: Date.now(), m: msg}); localStorage.setItem('rakbuku:errs', JSON.stringify(a.slice(-10))); } catch (e) {}
+    if (shown++ > 3 || !document.body) return;
+    var d = document.createElement('div'); d.textContent = 'Galat kecil (tangkap layar ini): ' + msg;
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:90px;z-index:99999;background:#3a1d28;color:#fff;padding:12px 14px;border-radius:14px;font:14px/1.4 system-ui;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 12000);
+  }
+  addEventListener('error', function (e) { note(String(e.message || 'error') + ' @' + String(e.filename || '').split('/').pop() + ':' + e.lineno); });
+  addEventListener('unhandledrejection', function (e) { var r = e.reason; note('janji ditolak: ' + String(r && (r.message || r.code || r.name) || r)); });
   var K = 'rakbuku:apikey', M = 'rakbuku:model';
   var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };

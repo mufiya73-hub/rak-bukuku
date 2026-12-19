@@ -1,5 +1,5 @@
 /* Service worker Rak bukuku: seluruh aplikasi tersimpan di perangkat agar jalan tanpa internet. */
-const V = 'rakbuku-v6';
+const V = 'rakbuku-v7';
 const ASSETS = ['./', 'index.html', 'shim.js', 'manifest.webmanifest', 'bunga.jpg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.png', 'apple-touch-icon.png', 'apple-touch-icon-v2.png',
   'vendor/jszip.min.js', 'vendor/epub.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'fonts/fonts.css'];
 self.addEventListener('install', e => e.waitUntil((async () => {
