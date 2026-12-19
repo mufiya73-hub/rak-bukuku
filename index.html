@@ -288,6 +288,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="row ep"><span>Ukuran huruf</span><div class="stp"><button data-step="size" data-d="-10" aria-label="Perkecil huruf">A−</button><b id="vsize"></b><button data-step="size" data-d="10" aria-label="Perbesar huruf">A+</button></div></div>
     <div class="row ep"><span>Jenis huruf</span><div class="seg" data-k="font"><button data-v="lit" style="font-family:Literata,Georgia,serif">Literata</button><button data-v="sans" style="font-family:'Source Sans 3',sans-serif">Sans</button><button data-v="ath" style="font-family:'Atkinson Hyperlegible',sans-serif">Atkinson</button></div></div>
     <div class="row ep"><span>Spasi baris</span><div class="seg" data-k="lh"><button data-v="1.4">Rapat</button><button data-v="1.6">Sedang</button><button data-v="1.9">Lega</button></div></div>
+    <div class="row pd ocr-only" hidden><span>Halaman berupa gambar?</span><button class="t" id="ocrforce" type="button">Baca teks (OCR)</button></div>
+    <div class="row"><span>Versi aplikasi</span><b>12 · 20 Des</b></div>
     <div class="row pd"><span>Perbesaran</span><div class="stp"><button data-step="zoom" data-d="-0.25" aria-label="Perkecil">−</button><b id="vzoom"></b><button data-step="zoom" data-d="0.25" aria-label="Perbesar">+</button></div></div>
   </div>
 
@@ -889,6 +891,7 @@ function syncSheet() {
   const isPdf = cur && cur.type === 'pdf';
   for (const e of $$('#sheet .ep')) e.hidden = !!isPdf;
   for (const e of $$('#sheet .pd')) e.hidden = !isPdf;
+  for (const e of $$('#sheet .ocr-only')) e.hidden = !(isPdf && window.RB_OCR_BASE);
 }
 function showUI(v) { $('#reader').classList.toggle('ui', v); if (!v) { $('#sheet').hidden = true; } }
 const uiOn = () => $('#reader').classList.contains('ui');
@@ -2027,6 +2030,7 @@ async function ocrGo() {
   } finally { ocrBusy = false; if (cur === b && pdf === doc && pdfPage !== n && !$('#ptl').querySelector('span')) ocrMaybe(pdfPage, doc); }
 }
 $('#ocrgo').addEventListener('click', ocrGo);
+$('#ocrforce').addEventListener('click', () => { if (!cur || cur.type !== 'pdf') return; $('#sheet').hidden = true; $('#ocrlang').value = cur.ocrLang || 'ind'; $('#ocrbar').hidden = false; ocrGo(); });
 $('#ocrlang').addEventListener('change', () => { if (cur) { cur.ocrLang = $('#ocrlang').value; } });
 
 /* ---------- Kutipanku: semua kutipan dari semua buku ---------- */
