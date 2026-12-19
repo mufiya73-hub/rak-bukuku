@@ -297,7 +297,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button class="dot" data-hl="#7fd18b" style="background:#7fd18b" aria-label="Sorot hijau"></button>
       <button class="dot" data-hl="#7fb2ff" style="background:#7fb2ff" aria-label="Sorot biru"></button>
       <button class="dot" data-hl="#f59ab5" style="background:#f59ab5" aria-label="Sorot merah muda"></button>
-      <button class="t" id="selcopy">Salin</button>
+      <button class="t" id="selstar">★ Kutipan</button><button class="t" id="selcopy">Salin</button>
     </div>
   </div>
 
@@ -305,7 +305,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="ah"><h3 id="aih">Terjemahan</h3><button class="ico" id="aiclose" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="aiq"></div>
     <div id="aiout" class="md" aria-live="polite"></div>
-    <div class="aa"><button class="p" id="aisave">Simpan ke sorotan</button><button id="aicopy">Salin</button><button id="aistop" hidden>Berhenti</button></div>
+    <div class="aa"><button class="p" id="aistar">★ Simpan ke Kutipanku</button><button id="aisave">Simpan ke sorotan</button><button id="aicopy">Salin</button><button id="aistop" hidden>Berhenti</button></div>
   </div>
 
   <div id="ttsbar" class="rp" hidden aria-label="Pemutar suara">
@@ -1009,6 +1009,7 @@ async function renderPdf() {
       if (n === pdfPage && doc === pdf && !tl.querySelector('.endOfContent')) { const eo = document.createElement('div'); eo.className = 'endOfContent'; tl.appendChild(eo); }
     }
   } catch (e) {}
+  if (n === pdfPage && doc === pdf && !tl.querySelector('span') && window.__nt !== cur.id) { window.__nt = cur.id; toast('Halaman ini berupa gambar (hasil pindai), teksnya tidak bisa disorot. Simpan kutipan lewat Kutipanku → Kutipan sendiri.'); }
   cur.pos = n; cur.pct = doc.numPages > 1 ? (n - 1) / (doc.numPages - 1) : 1; cur.last = Date.now();
   const l = `Halaman ${n} dari ${doc.numPages}`, p = Math.round(cur.pct * 100);
   $('#rhead span').textContent = cur.title;
@@ -1097,7 +1098,7 @@ function selCtx() {
 function grabSel() {
   return selPdf ? {page: selPdf.page, text: selPdf.text} : (selCfi ? {cfi: selCfi, text: selText()} : null);
 }
-async function saveHl(sv, color, note) {
+async function saveHl(sv, color, note, star) {
   if (!sv || !cur) return;
   let text = sv.text || '';
   if (!text && sv.cfi) { try { const r = await book.getRange(sv.cfi); text = r.toString(); } catch (e) {} }
@@ -1105,9 +1106,10 @@ async function saveHl(sv, color, note) {
     ? {page: sv.page, text: text.trim().slice(0, 1200), color, at: Date.now(), ch: `Halaman ${sv.page}`}
     : {cfi: sv.cfi, text: text.trim().slice(0, 1200), color, at: Date.now(), ch: curLoc ? chapterOf(curLoc.start.href) : ''};
   if (note) n.note = String(note).slice(0, 4000);
+  if (star) n.star = true;
   cur.notes = [...cur.notes, n];
   if (n.cfi) drawHl(n);
-  saveMeta(cur); toast('Tersimpan di Sorotan.');
+  saveMeta(cur); toast(star ? 'Tersimpan di Kutipanku (★).' : 'Tersimpan di Sorotan.');
 }
 async function addHl(color) { const sv = grabSel(); clearSel(); await saveHl(sv, color); }
 
@@ -1192,7 +1194,7 @@ async function runAI(kind) {
   }
   $('#aih').textContent = title; $('#aiq').textContent = text;
   $('#aiout').textContent = 'Sedang berpikir…';
-  $('#aisheet').hidden = false; $('#aistop').hidden = false; $('#aisave').disabled = true; $('#aicopy').disabled = true;
+  $('#aisheet').hidden = false; $('#aistop').hidden = false; $('#aisave').disabled = true; $('#aistar').disabled = true; $('#aicopy').disabled = true;
   aiText = '';
   try { aiCtl && aiCtl.abort(); } catch (e) {}
   const ctl = aiCtl = new AbortController();
@@ -1211,7 +1213,7 @@ async function runAI(kind) {
     if (!(e && e.code === 'cancelled')) { const pe = document.createElement('p'); pe.className = 'muted'; pe.textContent = aiErr(e); if (!aiText) $('#aiout').textContent = ''; $('#aiout').appendChild(pe); }
     else if (!aiText) $('#aiout').textContent = 'Dihentikan.';
   } finally {
-    if (aiCtl === ctl) { aiCtl = null; $('#aistop').hidden = true; $('#aisave').disabled = !aiText; $('#aicopy').disabled = !aiText; }
+    if (aiCtl === ctl) { aiCtl = null; $('#aistop').hidden = true; $('#aisave').disabled = !aiText; $('#aistar').disabled = !aiText; $('#aicopy').disabled = !aiText; }
   }
 }
 
@@ -2191,6 +2193,8 @@ $('#nbclose').addEventListener('click', () => { $('#nb').hidden = true; });
 $('#aiclose').addEventListener('click', () => { $('#aisheet').hidden = true; });
 $('#aistop').addEventListener('click', () => { try { aiCtl && aiCtl.abort(); } catch (e) {} });
 $('#aicopy').addEventListener('click', () => { if (!aiText) return; try { navigator.clipboard.writeText(aiText).then(() => toast('Disalin'), () => toast('Tidak bisa menyalin di sini')); } catch (e) { toast('Tidak bisa menyalin di sini'); } });
+$('#aistar').addEventListener('click', () => { if (!aiSel || !aiText) return; saveHl(aiSel, '#f7d046', aiText, true); $('#aistar').disabled = true; $('#aisave').disabled = true; });
+$('#selstar').addEventListener('click', async () => { const sv = grabSel(); clearSel(); await saveHl(sv, '#f7d046', '', true); });
 $('#aisave').addEventListener('click', () => { if (!aiSel || !aiText) return; saveHl(aiSel, '#7fb2ff', aiText); $('#aisave').disabled = true; });
 document.addEventListener('input', e => {
   if (e.target.id === 'lens') { P.lens = e.target.value.slice(0, 300); saveP(); }
